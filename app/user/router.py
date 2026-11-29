@@ -5,10 +5,11 @@ from database import getdb
 from .models import User
 import utils
 from sqlalchemy.exc import IntegrityError
-from .schemas import UserUpdate, LikeUser, LikeUserResponse
+from .schemas import UserUpdate, LikeUser, LikeUserResponse, LikeUserDelete
 from .schemas import UserResponse, UserUpdate
 from .service import UserService, get_user_service
 import pagination
+from uuid import UUID
 
 
 
@@ -35,6 +36,10 @@ def create_like(form: LikeUser,user: User = Depends(utils.get_current_user), ser
 def get_favorite(page: int = Query(1, ge=1), per_page: int = Query(20, ge=1, le=100), user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service)):
     return service.get_favorite(user, page, per_page)
 
+
+@router.delete("/like", response_model=LikeUserDelete)
+def delete_favorite(product_id: UUID = Query(), user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service)):
+    return service.delete_favorite(user, product_id)
 
 """@router.put("")
 def update_profile(

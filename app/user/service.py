@@ -100,7 +100,7 @@ class UserService:
         return {"ok": True}
 
 
-    def get_favorite(self, user: User, page: int, per_page: int):
+    def get_favorites(self, user: User, page: int, per_page: int):
         favorites = (
         self.db.query(
             Favorite.product_id,
@@ -117,4 +117,18 @@ class UserService:
 
         return pagination.paginate(query, page, per_page)
 
+
+    def delete_favorite(self, user: User, product_id: UUID):
+        deleted = (
+        self.db.query(Favorite)
+        .filter(
+            Favorite.product_id == product_id,
+            Favorite.user_id == user.id,).delete(synchronize_session=False))
+
+        if deleted == 0:
+            raise HTTPException(404, "Запись не обнаружена")
+
+        self.db.commit()
+        return {"ok": True}
+        
         
