@@ -1,13 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, Cookie, Response
+from fastapi import APIRouter, Depends, Query
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.orm import Session
 from database import getdb
 from .models import User
 import utils
 from sqlalchemy.exc import IntegrityError
-from .schemas import UserUpdate
+from .schemas import UserUpdate, LikeUser, LikeUserResponse
 from .schemas import UserResponse, UserUpdate
 from .service import UserService, get_user_service
+import pagination
 
 
 
@@ -24,6 +25,16 @@ def update_profile(
     service: UserService = Depends(get_user_service),
 ):
     return service.update_user(form, user.id)
+
+@router.post("/like")
+def create_like(form: LikeUser,user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service),):
+    return service.create_like(form, user)
+
+
+@router.get("/like", response_model=pagination.Page[LikeUserResponse])
+def get_favorite(page: int = Query(1, ge=1), per_page: int = Query(20, ge=1, le=100), user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service)):
+    return service.get_favorite(user, page, per_page)
+
 
 """@router.put("")
 def update_profile(

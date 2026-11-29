@@ -1,11 +1,13 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy.orm import Session, selectinload, undefer
+from sqlalchemy import or_, func
 from database import getdb
-from app.user.schemas import UserSort, UserRole, UserUpdate
-from app.user.models import User
+from app.user.schemas import UserSort, UserRole, UserUpdate, LikeUser
+from app.product.models import Product
+from app.user.models import User, Favorite
 import pagination
+from sqlalchemy.exc import IntegrityError
 import utils
 
 router = APIRouter(prefix="/staff", tags=["Staff"])
@@ -69,4 +71,50 @@ class UserService:
         self.db.commit()
         self.db.refresh(user)
         return user
+
+
+
+    def create_like(self, form: LikeUser, user: User):
+        product = self.db.get(Product, form.product_id)
+        if product is None:
+            raise HTTPException(404, "Нет такого продукта")
+        if product.is_show == False:
+            raise HTTPException(403, "Товар скрыт")
+        query = self.db.query(Favorite.id).filter(Favorite.product_id == form.product_id, Favorite.user_id == user.id).first()
+        if query is not None:
+            raise HTTPException(409, "Товар уже в избранном")
+        favorite = Favorite(
+            product_id=form.product_id,
+            user_id=user.id
+        )
+        self.db.add(favorite)
+        try:
+            self.db.commit()
+        except IntegrityError:
+                self.db.rollback()
+                raise HTTPException(409, "Товар уже в избранном")
+        except Exception:
+            self.db.rollback()
+            raise HTTPException(503, "Повторите запрос позже.")
+
+        return {"ok": True}
+
+
+    def get_favorite(self, user: User, page: int, per_page: int):
+        favorites = (
+        self.db.query(
+            Favorite.product_id,
+            func.max(Favorite.created_at).label("added_at"),
+        )
+        .filter(Favorite.user_id == user.id)
+        .group_by(Favorite.product_id)
+        .subquery()
+    )
+        query = (self.db.query(Product).join(favorites, favorites.c.product_id == Product.id)
+                 .filter(Product.is_show.is_(True))
+                 .options(undefer(Product.category_title))
+                 .order_by(favorites.c.added_at.desc().nulls_last(), Product.id))
+
+        return pagination.paginate(query, page, per_page)
+
         

@@ -1,6 +1,7 @@
 from datetime import datetime
 from enum import Enum
 from typing import Annotated, Literal
+from decimal import Decimal
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 from pydantic_core import PydanticCustomError
@@ -56,3 +57,19 @@ class UserResponse(BaseModel):
     email: str
     role: UserRole
     created_at: datetime
+
+
+class LikeUser(BaseModel):
+    product_id: UUID
+
+
+class LikeUserResponse(BaseModel):
+    category_id: UUID | None
+    title: str
+    is_ready: bool
+    image_paths: list[str]
+    id: UUID
+    price: Decimal
+    count: int
+    description: str | None
+    category_title: str | None
