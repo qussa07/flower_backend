@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import select, func
 
 from app.categories.models import Categories
-from app.orders.models import Orders
+from app.orders.models import Orders, OrderItems
 from app.orders.schemas import PaymentStatus
 from app.user.models import User
 from app.product.models import Product
@@ -26,6 +26,10 @@ class StaffOrdersService:
                 Orders.payment_status != PaymentStatus.CANCELLED,
                 Orders.completion_status != CompletionStatusEnum.COMPLETED,
             )
+            .options(
+            selectinload(Orders.items)
+            .joinedload(OrderItems.product)
+            .load_only(Product.image_paths))
             .order_by(Orders.created_at.asc(), Orders.id.asc())
         )
         return paginate(query, page, per_page)

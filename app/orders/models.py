@@ -92,10 +92,17 @@ class OrderItems(Base):
     product_id = Column(UUID(as_uuid=True), ForeignKey("products.id"), nullable=False, index=True)
     product_title = Column(String(255), nullable=False)
     quantity = Column(Integer, nullable=False)
+
     unit_price = Column(Numeric(12, 2), nullable=False)
 
     order = relationship("Orders", back_populates="items")
     product = relationship("Product")
+
+
+    @property
+    def image_path(self) -> str | None:
+        paths = self.product.image_paths if self.product else None
+        return paths[0] if paths else None
 
     __table_args__ = (
         CheckConstraint("quantity > 0", name="ck_order_items_quantity"),

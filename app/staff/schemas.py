@@ -1,10 +1,14 @@
-from app.orders.schemas import OrderResponse
+from app.orders.schemas import OrderResponse, OrderItemResponse
 from app.staff.models import CompletionStatusEnum
 from pydantic import BaseModel
 
 
+class StaffOrderItemResponse(OrderItemResponse):
+    image_path: str | None
+
 class StaffOrderResponse(OrderResponse):
     completion_status: CompletionStatusEnum
+    items: list[StaffOrderItemResponse]
 
 
 class StatsResponse(BaseModel):
