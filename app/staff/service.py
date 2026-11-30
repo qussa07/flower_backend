@@ -2,6 +2,7 @@ from uuid import UUID
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session, selectinload
+from sqlalchemy import select, func
 
 from app.categories.models import Categories
 from app.orders.models import Orders
@@ -47,14 +48,13 @@ class StaffOrdersService:
         return order
 
     def stats(self):
-        total_users = self.db.query(User).count()
-        total_products = self.db.query(Product).count()
-        total_categories = self.db.query(Categories).count()
-        return {
-            "total_users": total_users,
-            "total_products": total_products,
-            "total_categories": total_categories,
-        }
+        stmt = select(
+        select(func.count()).select_from(User).scalar_subquery().label("total_users"),
+        select(func.count()).select_from(Product).scalar_subquery().label("total_products"),
+        select(func.count()).select_from(Categories).scalar_subquery().label("total_categories"),
+        select(func.count()).select_from(Orders).scalar_subquery().label("total_orders"),)
+
+        return dict(self.db.execute(stmt).mappings().one())
 
 
     def get_products(self, page: int, perPage: int, search=None, 

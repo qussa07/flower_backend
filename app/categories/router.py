@@ -6,7 +6,7 @@ from fastapi import Query
 from .schemas import CategorySort
 
 from database import getdb, get_redis
-from .schemas import CategoryCreate, CategoryResponse, CategoryUpdate
+from .schemas import CategoryCreate, CategoryResponse, CategoryUpdate, OkResponse
 from .service import CategoriesService
 
 import pagination
@@ -59,6 +59,6 @@ def update_category(category_id: UUID, form: CategoryUpdate, service: Categories
     return service.update_category(category_id, form)
 
 
-@router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_staff)])
+@router.delete("/{category_id}",  response_model=OkResponse, dependencies=[Depends(require_staff)])
 def delete_category(category_id: UUID, service: CategoriesService = Depends(get_categories_service)):
     service.delete_category(category_id)

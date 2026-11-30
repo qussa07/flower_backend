@@ -70,7 +70,7 @@ class UserService:
 
         self.db.commit()
         self.db.refresh(user)
-        return user
+        return {"ok": True}
 
 
 

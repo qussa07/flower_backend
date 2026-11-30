@@ -5,9 +5,9 @@ from fastapi import WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from app.staff.websocket import manager
 from database import getdb
-from app.product.schemas import ProductSort
+from app.product.schemas import ProductSort, ProductResponse
 from app.user.service import UserService, get_user_service
-from app.staff.schemas import StaffOrderResponse
+from app.staff.schemas import StaffOrderResponse, StatsResponse
 from app.staff.service import StaffOrdersService
 from app.user.models import User
 from app.user.schemas import UserResponse, UserSort, UserRole
@@ -58,11 +58,11 @@ async def complete_order(
 
     return order
 
-@router.get("/stats", dependencies=[Depends(require_staff)])
+@router.get("/stats",response_model=StatsResponse, dependencies=[Depends(require_staff)])
 def get_stats(service: StaffOrdersService = Depends(get_staff_service)):
     return service.stats()
 
-@router.get("/products")
+@router.get("/products", response_model=pagination.Page[ProductResponse])
 def get_products(page: int = Query(1, ge=1),
     user: User = Depends(require_staff),
     perPage: int = Query(20, ge=1, le=100),
@@ -93,7 +93,7 @@ async def staff_websocket(
         manager.disconnect(websocket)
 
 
-@router.get("/products/{product_id}", dependencies=[Depends(require_staff)])
+@router.get("/products/{product_id}", response_model=ProductResponse, dependencies=[Depends(require_staff)])
 def get_staff_product(
     product_id: UUID,
     service: StaffOrdersService = Depends(get_staff_service)

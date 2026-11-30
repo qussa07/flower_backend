@@ -74,5 +74,5 @@ class LikeUserResponse(BaseModel):
     description: str | None
     category_title: str | None
 
-class LikeUserDelete(BaseModel):
-    ok: bool 
+class OkResponse(BaseModel):
+    ok: bool

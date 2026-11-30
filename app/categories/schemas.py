@@ -34,3 +34,7 @@ class CategoryResponse(BaseModel):
     title: str
     image_path: str | None
     count_products: int
+
+
+class OkResponse(BaseModel):
+    ok: bool

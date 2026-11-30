@@ -43,3 +43,27 @@ class ProductSearchParams(BaseModel):
     sort: ProductSort | None = None
     per_page: int = Field(default=20, ge=1, le=100)
     page: int = Field(default=1, ge=1)
+
+
+class CompoundsResponse(BaseModel):
+      title: str
+      quantity: int
+
+
+class ProductResponse(BaseModel):
+    title: str
+    category_id: UUID | None
+    is_show: bool
+    is_ready: bool
+    image_paths: list[str]
+    category_title: str | None
+    # "reserved_count": 0,
+    id: UUID
+    price: Decimal
+    count: int
+    description: str | None
+    compounds: list[CompoundsResponse]
+
+
+class OkResponse(BaseModel):
+    ok: bool

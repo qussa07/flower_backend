@@ -389,7 +389,7 @@ class ProductService():
             for image_url in removed_images:
                 self._delete_unused_image(image_url)
 
-        return product
+        return {"ok": True}
 
     def delete_product(self, product_id: UUID):
         product = self.get_product(product_id)

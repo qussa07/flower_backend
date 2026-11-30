@@ -5,7 +5,7 @@ from database import getdb
 from .models import User
 import utils
 from sqlalchemy.exc import IntegrityError
-from .schemas import UserUpdate, LikeUser, LikeUserResponse, LikeUserDelete
+from .schemas import UserUpdate, LikeUser, LikeUserResponse, OkResponse
 from .schemas import UserResponse, UserUpdate
 from .service import UserService, get_user_service
 import pagination
@@ -19,7 +19,7 @@ router = APIRouter(prefix="/profile", tags=['Profile'])
 def get_profile(user: User = Depends(utils.get_current_user)):
     return jsonable_encoder(user, exclude={"password"})
 
-@router.put("", response_model=UserResponse)
+@router.put("", response_model=OkResponse)
 def update_profile(
     form: UserUpdate,
     user: User = Depends(utils.get_current_user),
@@ -27,7 +27,7 @@ def update_profile(
 ):
     return service.update_user(form, user.id)
 
-@router.post("/like")
+@router.post("/like", response_model=OkResponse)
 def create_like(form: LikeUser,user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service),):
     return service.create_like(form, user)
 
@@ -37,7 +37,7 @@ def get_favorite(page: int = Query(1, ge=1), per_page: int = Query(20, ge=1, le=
     return service.get_favorite(user, page, per_page)
 
 
-@router.delete("/like", response_model=LikeUserDelete)
+@router.delete("/like", response_model=OkResponse)
 def delete_favorite(product_id: UUID = Query(), user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service)):
     return service.delete_favorite(user, product_id)
 
