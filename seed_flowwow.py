@@ -87,12 +87,12 @@ def load_catalog(directory, categories_file, product_files, product_limit, photo
             products[product_id] = {
                 "id": product_id,
                 "category_id": category_id,
-                "title": item["name"].strip()[:50],
+                "title": item["name"].strip()[:],
                 "price": price,
                 "count": 10,
                 "is_show": count > 0 and not item["isArchived"],
                 "is_ready": False,
-                "description": (item.get("description") or "")[:255],
+                "description": (item.get("description") or ""),
                 "image_paths": images[:photos_per_product],
             }
             composition = (item.get("properties") or {}).get("consist") or []
