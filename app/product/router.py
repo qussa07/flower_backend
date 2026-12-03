@@ -70,7 +70,7 @@ def get_products(
     return result
 
 
-@router.get("/{product_id}", response_model=CatalogProductResponse)
+@router.get("/{product_id}", response_model=ProductResponse)
 def get_product(
     product_id: UUID,
     service: ProductService = Depends(get_user_service),

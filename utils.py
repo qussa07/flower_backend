@@ -235,8 +235,7 @@ def validate_image(content: bytes, filename: str) -> str:
     return content_type
 
 
-def main():
-    print(hashed_password("123456789"))
+print(hashed_password("123456789"))
 
 
 
