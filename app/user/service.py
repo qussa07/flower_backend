@@ -1,9 +1,9 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, selectinload, undefer
-from sqlalchemy import or_, func
+from sqlalchemy import or_, func, select
 from database import getdb
-from app.user.schemas import UserSort, UserRole, UserUpdate, LikeUser
+from app.user.schemas import UserSort, UserRole, UserUpdate, LikeUser, Bucket
 from app.product.models import Product
 from app.user.models import User, Favorite
 import pagination
@@ -130,5 +130,10 @@ class UserService:
 
         self.db.commit()
         return {"ok": True}
-        
-        
+
+
+    def actually_bucket(self, form: Bucket):
+        cte = (select(func.unnest(form.product_ids).label("id")).cte("temp_ids"))
+        stmt = (select(Product).join(cte, Product.id == cte.c.id))
+        result = self.db.execute(stmt).scalars().all()
+        return result

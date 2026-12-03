@@ -5,7 +5,7 @@ from database import getdb
 from .models import User
 import utils
 from sqlalchemy.exc import IntegrityError
-from .schemas import UserUpdate, LikeUser, LikeUserResponse, OkResponse
+from .schemas import UserUpdate, LikeUser, LikeUserResponse, OkResponse, Bucket
 from .schemas import UserResponse, UserUpdate
 from .service import UserService, get_user_service
 import pagination
@@ -40,6 +40,10 @@ def get_favorite(page: int = Query(1, ge=1), per_page: int = Query(20, ge=1, le=
 @router.delete("/like", response_model=OkResponse)
 def delete_favorite(product_id: UUID = Query(), user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service)):
     return service.delete_favorite(user, product_id)
+
+@router.post("/actually_bucket")
+def actually_bucket(form: Bucket, service: UserService = Depends(get_user_service)):
+    return service.actually_bucket(form)
 
 """@router.put("")
 def update_profile(

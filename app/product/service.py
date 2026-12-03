@@ -1,9 +1,9 @@
 from sqlalchemy.orm import Session, selectinload, undefer
 from sqlalchemy.exc import IntegrityError
 from app.orders.models import OrderItems
-from ..user.models import User
+from ..user.models import Favorite, User
 from fastapi import HTTPException, UploadFile
-from .schemas import ProductModels, ProductUpdate
+from .schemas import CatalogProductResponse, ProductModels, ProductUpdate
 from .models import Product, CompoundProduct
 import re
 from uuid import UUID
@@ -20,7 +20,7 @@ from .storage import (
     rollback_photos,
     remove_empty_product_dir,
 )
-from sqlalchemy import String, cast, or_
+from sqlalchemy import String, cast, or_, select
 from app.categories.models import Categories
 import pagination
 import utils
@@ -135,6 +135,23 @@ class ProductService():
             "price_desc": Product.price.desc(),
         }
         return query.order_by(ordering[sort], Product.id)
+
+    def mark_favorites(self, products: list[Product], user_id: UUID | None) -> list[CatalogProductResponse]:
+        favorite_ids = set()
+
+        if user_id is not None and products:
+            stmt = select(Favorite.product_id).where(
+                Favorite.user_id == user_id,
+                Favorite.product_id.in_([product.id for product in products]),
+            )
+            favorite_ids = set(self.db.scalars(stmt))
+
+        return [
+            CatalogProductResponse.model_validate(
+                product, from_attributes=True
+            ).model_copy(update={"is_favorite": product.id in favorite_ids})
+            for product in products
+        ]
 
     def get_products(self, page: int, perPage: int, search=None, 
                      min_price=None, max_price=None, category_ids: list[UUID] | None = None, sort=None, 

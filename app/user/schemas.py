@@ -76,3 +76,8 @@ class LikeUserResponse(BaseModel):
 
 class OkResponse(BaseModel):
     ok: bool
+
+
+
+class Bucket(BaseModel):
+    product_ids: list[UUID]

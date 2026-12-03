@@ -64,6 +64,8 @@ class ProductResponse(BaseModel):
     description: str | None
     compounds: list[CompoundsResponse]
 
+class CatalogProductResponse(ProductResponse):
+    is_favorite: bool = False
 
 class OkResponse(BaseModel):
     ok: bool
