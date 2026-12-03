@@ -155,3 +155,4 @@ class CategoriesService:
             self.db.rollback()
             raise
         self._delete_unused_image(old_image)
+        return {"ok": True}

@@ -61,4 +61,4 @@ def update_category(category_id: UUID, form: CategoryUpdate, service: Categories
 
 @router.delete("/{category_id}",  response_model=OkResponse, dependencies=[Depends(require_staff)])
 def delete_category(category_id: UUID, service: CategoriesService = Depends(get_categories_service)):
-    service.delete_category(category_id)
+    return service.delete_category(category_id)

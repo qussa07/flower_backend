@@ -78,6 +78,10 @@ class OkResponse(BaseModel):
     ok: bool
 
 
+class ValueResponse(BaseModel):
+    value: bool
+
+
 
 class Bucket(BaseModel):
     product_ids: list[UUID]

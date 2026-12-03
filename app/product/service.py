@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session, selectinload, undefer
 from sqlalchemy.exc import IntegrityError
+from app.bucket.models import Bucket_items
 from app.orders.models import OrderItems
 from ..user.models import Favorite, User
 from fastapi import HTTPException, UploadFile
@@ -146,10 +147,20 @@ class ProductService():
             )
             favorite_ids = set(self.db.scalars(stmt))
 
+        cart_product_ids = set()
+
+        if user_id is not None and products:
+            product_ids = [product.id for product in products]
+            stmt = select(Bucket_items.product_id).where(
+                Bucket_items.user_id == user_id,
+                Bucket_items.product_id.in_(product_ids),
+            )
+            cart_product_ids = set(self.db.scalars(stmt))
+
         return [
             CatalogProductResponse.model_validate(
                 product, from_attributes=True
-            ).model_copy(update={"is_favorite": product.id in favorite_ids})
+            ).model_copy(update={"is_favorite": product.id in favorite_ids, "in_cart": product.id in cart_product_ids})
             for product in products
         ]
 
@@ -161,7 +172,7 @@ class ProductService():
             result = self._run(tokens=tokens, fuzzy=False, per_page=perPage, page=page, min_price=min_price, max_price=max_price, sort=sort, category_ids=category_ids, is_ready=is_ready, is_not_show=is_not_show, public_only=public_only)
             return result
         query = self._price_filter( 
-        self.db.query(Product).options(selectinload(Product.compounds), undefer(Product.category_title)), min_price, max_price)
+        self.db.query(Product).options(undefer(Product.category_title)), min_price, max_price)
         query = self._public_filter(query, public_only)
         if is_ready:
             query = query.filter(Product.is_ready.is_(is_ready))
@@ -261,7 +272,7 @@ class ProductService():
         return or_(*conds)
 
     def _run(self, tokens, fuzzy, per_page, page, min_price=None, max_price=None, category_ids=None, sort=None, is_not_show: bool = False, is_ready: bool = False, public_only: bool = False):
-        query = self._price_filter(self.db.query(Product).options(selectinload(Product.compounds), undefer(Product.category_title)), min_price, max_price)
+        query = self._price_filter(self.db.query(Product).options(undefer(Product.category_title)), min_price, max_price)
         query = self._public_filter(query, public_only)
         
 
@@ -445,5 +456,6 @@ class ProductService():
                 logging.getLogger(__name__).exception("Could not delete product photo: %s", path)
 
         remove_empty_product_dir(PRODUCT_DIR / str(product_id))
+        return {"ok": True}
 
         

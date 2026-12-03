@@ -50,22 +50,27 @@ class CompoundsResponse(BaseModel):
       quantity: int
 
 
-class ProductResponse(BaseModel):
+class BaseProductResponse(BaseModel):
     title: str
-    category_id: UUID | None
-    is_show: bool
-    is_ready: bool
     image_paths: list[str]
-    category_title: str | None
-    # "reserved_count": 0,
     id: UUID
     price: Decimal
     count: int
-    description: str | None
-    compounds: list[CompoundsResponse]
 
-class CatalogProductResponse(ProductResponse):
+class ProductResponse(BaseProductResponse):
+    category_id: UUID | None
+    category_title: str | None
+    description: str | None
+    compounds: list[CompoundsResponse] = Field(default_factory=list)
+
+class CatalogProductResponse(BaseProductResponse):
+    category_id: UUID | None
+    category_title: str | None
     is_favorite: bool = False
+    in_cart: bool = False
+    is_show: bool
+    is_ready: bool
+
 
 class OkResponse(BaseModel):
     ok: bool

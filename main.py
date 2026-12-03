@@ -9,6 +9,7 @@ from app.product.router import router as product_router
 from app.orders.router import router as orders_router
 from app.staff.router import router as staff_router
 from app.categories.router import router as categories_router
+from app.bucket.router import router as bucket_router
 from app.user.models import *
 from app.product.models import *
 from app.orders.models import *
@@ -58,5 +59,6 @@ app.include_router(profile_router)
 app.include_router(product_router)
 app.include_router(orders_router)
 app.include_router(categories_router)
+app.include_router(bucket_router)
 app.include_router(staff_router)
 app.include_router(uploads_router)

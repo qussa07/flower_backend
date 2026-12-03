@@ -93,4 +93,4 @@ def update_product(product_id: UUID, form: ProductUpdate, service: ProductServic
 
 @router.delete("/{product_id}",  response_model=OkResponse, dependencies=[Depends(utils.require_staff)])
 def delete_product(product_id: UUID, service: ProductService = Depends(get_user_service)):
-    service.delete_product(product_id)
+    return service.delete_product(product_id)

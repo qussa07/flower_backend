@@ -74,30 +74,33 @@ class UserService:
 
 
 
-    def create_like(self, form: LikeUser, user: User):
-        product = self.db.get(Product, form.product_id)
-        if product is None:
-            raise HTTPException(404, "Нет такого продукта")
-        if product.is_show == False:
-            raise HTTPException(403, "Товар скрыт")
-        query = self.db.query(Favorite.id).filter(Favorite.product_id == form.product_id, Favorite.user_id == user.id).first()
-        if query is not None:
-            raise HTTPException(409, "Товар уже в избранном")
-        favorite = Favorite(
-            product_id=form.product_id,
-            user_id=user.id
+    def toogle_favorite(self, user: User, product_id: UUID):
+        favorite = (
+            self.db.query(Favorite)
+            .filter(
+                Favorite.user_id == user.id,
+                Favorite.product_id == product_id,
+            )
+            .first()
         )
-        self.db.add(favorite)
-        try:
-            self.db.commit()
-        except IntegrityError:
-                self.db.rollback()
-                raise HTTPException(409, "Товар уже в избранном")
-        except Exception:
-            self.db.rollback()
-            raise HTTPException(503, "Повторите запрос позже.")
 
-        return {"ok": True}
+        product = self.db.get(Product, product_id)
+        if product is None: 
+            raise HTTPException(404, "Товар не найден")
+
+        if favorite:
+            self.db.delete(favorite)
+            self.db.commit()
+            return {"value": False}
+        else:
+            new_favorite = Favorite(user_id=user.id, product_id=product_id)
+            self.db.add(new_favorite)
+            try:
+                self.db.commit()
+            except IntegrityError:
+                self.db.rollback()
+                raise HTTPException(400, "Невозможно добавить товар в избранное")
+            return {"value": True}
 
 
     def get_favorites(self, user: User, page: int, per_page: int):
@@ -116,21 +119,6 @@ class UserService:
                  .order_by(favorites.c.added_at.desc().nulls_last(), Product.id))
 
         return pagination.paginate(query, page, per_page)
-
-
-    def delete_favorite(self, user: User, product_id: UUID):
-        deleted = (
-        self.db.query(Favorite)
-        .filter(
-            Favorite.product_id == product_id,
-            Favorite.user_id == user.id,).delete(synchronize_session=False))
-
-        if deleted == 0:
-            raise HTTPException(404, "Запись не обнаружена")
-
-        self.db.commit()
-        return {"ok": True}
-
 
     def actually_bucket(self, form: Bucket):
         cte = (select(func.unnest(form.product_ids).label("id")).cte("temp_ids"))
