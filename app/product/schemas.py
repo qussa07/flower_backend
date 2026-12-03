@@ -60,16 +60,18 @@ class BaseProductResponse(BaseModel):
 class ProductResponse(BaseProductResponse):
     category_id: UUID | None
     category_title: str | None
+    description: str | None
+    compounds: list[CompoundsResponse] = Field(default_factory=list)
     is_favorite: bool = False
     in_cart: bool = False
 
 class CatalogProductResponse(BaseProductResponse):
     category_id: UUID | None
     category_title: str | None
-    description: str | None
-    compounds: list[CompoundsResponse] = Field(default_factory=list)
     is_favorite: bool = False
     in_cart: bool = False
+    description: str | None
+    compounds: list[CompoundsResponse] = Field(default_factory=list)
     is_show: bool
     is_ready: bool
 
