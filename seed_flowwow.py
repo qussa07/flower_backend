@@ -14,7 +14,7 @@ from uuid import NAMESPACE_URL, uuid5
 SOURCE_DIR = Path(__file__).resolve().parent / "page"
 CATEGORIES_FILE = "categories.json"
 PRODUCT_FILES = ("page2.json", "page3.json", "page4.json")  # Можно указать несколько файлов в нужном порядке.
-PRODUCT_LIMIT = 20  # Первые 20 подходящих товаров. None — все товары из выбранных файлов.
+PRODUCT_LIMIT = 100  # Первые 20 подходящих товаров. None — все товары из выбранных файлов.
 PHOTOS_PER_PRODUCT = 5  # От 0 до 5. Обложка новой категории загружается отдельно.
 API_URL = "http://127.0.0.1:8000"
 ACCESS_TOKEN = input("Вставь access token для импорта: ").strip()
@@ -90,14 +90,14 @@ def load_catalog(directory, categories_file, product_files, product_limit, photo
                 "title": item["name"].strip()[:],
                 "price": price,
                 "count": 10,
-                "is_show": count > 0 and not item["isArchived"],
+                "is_show": not item["isArchived"],
                 "is_ready": False,
                 "description": (item.get("description") or ""),
                 "image_paths": images[:photos_per_product],
             }
             composition = (item.get("properties") or {}).get("consist") or []
             compounds[product_id] = [
-                {"title": part["name"][:16], "quantity": part["quantity"]}
+                {"title": part["name"][:150], "quantity": part["quantity"]}
                 for part in composition
                 if part["name"].strip() and 0 < part["quantity"] <= 2147483647
             ]
