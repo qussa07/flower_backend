@@ -23,3 +23,6 @@ class ResendEmailRequest(BaseModel):
 class LoginUserModels(BaseModel):
     email: EmailAddress
     password: Password
+
+class OkResponse(BaseModel):
+    ok: bool

@@ -33,11 +33,13 @@ class OrdersModels(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     items: list[OrderItemCreate] = Field(min_length=1, max_length=100)
-    customer_name: str = Field(min_length=1, max_length=30)
+    is_recipient: bool
+    is_customer: bool
+    customer_name: str | None = Field(default=None, min_length=1, max_length=30)
     customer_phone: str = Field(pattern=r"^\+7\d{10}$")
-    customer_email: EmailStr
-    recipient_name: str = Field(min_length=1, max_length=100)
-    recipient_phone: str = Field(pattern=r"^\+7\d{10}$")
+    customer_email: EmailStr | None = Field(default=None, max_length=254)
+    recipient_name: str | None = Field(default=None, min_length=1, max_length=100)
+    recipient_phone: str | None = Field(default=None, pattern=r"^\+7\d{10}$")
     delivery_method: DeliveryMethod
     delivery_date: date
     delivery_time_start: time
@@ -60,9 +62,16 @@ class OrdersModels(BaseModel):
         if self.delivery_time_start >= self.delivery_time_end:
             raise PydanticCustomError("request_value_invalid", "Время начала доставки должно быть раньше окончания")
         if self.delivery_method == DeliveryMethod.DELIVERY and not self.shipping_address:
-            raise PydanticCustomError("request_value_invalid", "Укажите адрес доставки")
+            raise PydanticCustomError("request_value_invalid", "Укажите адрес доставки")    
         if len({item.product_id for item in self.items}) != len(self.items):
             raise PydanticCustomError("request_value_invalid", "Объедините одинаковые товары в одну позицию заказа")
+        if not self.is_customer and self.customer_name is None:
+            raise PydanticCustomError("request_value_invalid", "Укажите имя покупателя")
+        if not self.is_recipient:
+            if self.recipient_name is None:
+                raise PydanticCustomError("request_value_invalid", "Укажите имя получателя")
+            if self.recipient_phone is None:
+                raise PydanticCustomError("request_value_invalid", "Укажите телефон получателя")
         return self
 
 

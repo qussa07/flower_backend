@@ -133,7 +133,7 @@ class AuthService:
         if not replace_code(form.registration_id, code):
             raise HTTPException(400, "Регистрация не найдена или истекла")
 
-        return {"registration_id": str(form.registration_id)}
+        return {"ok": True}
 
     def verify_email(self, form: VerifyEmailRequest, response: Response):
         email = check_code(form.registration_id, form.code)

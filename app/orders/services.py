@@ -58,16 +58,18 @@ class OrdersService():
           "out_of_zone": "Доставка доступна только в пределах Казани.",
           "need_house_number": "Укажите номер дома.",
           }
+          
 
           if result in errors:
                raise HTTPException(status_code=422, detail=errors[result])
+          customer_name = user.name if form.is_customer else form.customer_name
           order = Orders(
-                         customer_id=user.id,  
-                         customer_name=form.customer_name,
+                         customer_id=user.id,
+                         customer_name= customer_name,
+                         customer_email=user.email if form.is_customer else form.customer_email,
                          customer_phone=form.customer_phone,
-                         customer_email=form.customer_email,
-                         recipient_name=form.recipient_name,
-                         recipient_phone=form.recipient_phone,
+                         recipient_name=customer_name if form.is_recipient else form.recipient_name,
+                         recipient_phone=form.customer_phone if form.is_recipient else form.recipient_phone,
                          delivery_method=form.delivery_method,
                          delivery_date=form.delivery_date,
                          delivery_time_start=form.delivery_time_start,

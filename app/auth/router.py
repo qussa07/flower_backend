@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Cookie, Response
 from sqlalchemy.orm import Session
 from database import getdb
 from uuid import UUID
-from .schemas import RegUsersModels, LoginUserModels, ResendEmailRequest, VerifyEmailRequest
+from .schemas import RegUsersModels, LoginUserModels, ResendEmailRequest, VerifyEmailRequest, OkResponse
 from .service import AuthService
 
 
@@ -30,7 +30,7 @@ def login(response: Response, form: LoginUserModels, service: AuthService = Depe
     return service.login(form, response)
 
 
-@router.post("/resend")
+@router.post("/resend", response_model=OkResponse)
 def resend(form: ResendEmailRequest, service: AuthService = Depends(get_user_service),):
     return service.resend(form)
 
