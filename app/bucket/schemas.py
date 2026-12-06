@@ -7,9 +7,21 @@ from app.product.schemas import BaseProductResponse
 
 class BucketItem(BaseModel):
     product: BaseProductResponse
-    quantity: int = Field(gt=0, le=100)
+    quantity: int = Field(gt=0)
 
 
 class BucketResponse(BaseModel):
     data: list[BucketItem]
     total_price: Decimal
+
+
+class OkResponse(BaseModel):
+    ok: bool
+
+
+class ValueResponse(BaseModel):
+    value: bool
+
+
+class SetBucketItemRequest(BaseModel):
+    in_cart: bool
