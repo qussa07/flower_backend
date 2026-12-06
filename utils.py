@@ -235,9 +235,6 @@ def validate_image(content: bytes, filename: str) -> str:
     return content_type
 
 
-print(hashed_password("123456789"))
-
-
 
 optional_oauth2_scheme = OAuth2PasswordBearer(
     tokenUrl="auth/login", auto_error=False

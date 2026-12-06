@@ -5,7 +5,7 @@ from database import getdb
 from .models import User
 import utils
 from sqlalchemy.exc import IntegrityError
-from .schemas import UserUpdate, LikeUser, LikeUserResponse, OkResponse, Bucket, ValueResponse
+from .schemas import UserUpdate, LikeUser, LikeUserResponse, OkResponse, Bucket, ValueResponse, SetFavoriteRequest
 from .schemas import UserResponse, UserUpdate
 from .service import UserService, get_user_service
 import pagination

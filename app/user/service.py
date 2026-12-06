@@ -1,9 +1,11 @@
+from itertools import product
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, selectinload, undefer
 from sqlalchemy import delete, or_, func, select
+from app.bucket.models import Bucket_items
 from database import getdb
-from app.user.schemas import UserSort, UserRole, UserUpdate, LikeUser, Bucket
+from app.user.schemas import LikeUserResponse, UserSort, UserRole, UserUpdate, LikeUser, Bucket
 from app.product.models import Product
 from app.user.models import User, Favorite
 import pagination
@@ -113,7 +115,23 @@ class UserService:
                  .options(undefer(Product.category_title))
                  .order_by(favorites.c.added_at.desc().nulls_last(), Product.id))
 
-        return pagination.paginate(query, page, per_page)
+        result = pagination.paginate(query, page, per_page)
+        products = result["data"]
+
+        if products:
+            stmt = select(Bucket_items.product_id).where(
+                Bucket_items.user_id == user.id,
+                Bucket_items.product_id.in_([product.id for product in products]),)
+            
+            cart_ids = set(self.db.scalars(stmt))
+
+            result["data"] = [
+                LikeUserResponse.model_validate(
+                    product, from_attributes=True
+                ).model_copy(update={"in_cart": product.id in cart_ids})
+                for product in products]
+
+        return result
 
     def actually_bucket(self, form: Bucket):
         cte = (select(func.unnest(form.product_ids).label("id")).cte("temp_ids"))

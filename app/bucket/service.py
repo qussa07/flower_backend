@@ -24,7 +24,8 @@ class BucketService():
                 selectinload(Bucket_items.product).undefer(Product.image_paths),
                 selectinload(Bucket_items.product).undefer(Product.price),
                 selectinload(Bucket_items.product).undefer(Product.count),
-            )
+            ).order_by(Bucket_items.created_at.desc().nullslast(),
+                        Bucket_items.id.asc())
             .all()
         )
         if bucket_items is None:

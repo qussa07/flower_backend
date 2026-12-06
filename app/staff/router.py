@@ -98,7 +98,7 @@ async def staff_websocket(
         manager.disconnect(websocket)
 
 
-@router.get("/user/{user_id}", response_model=UserResponse, dependencies=[Depends(require_staff)])
+@router.get("/users/{user_id}", response_model=UserResponse, dependencies=[Depends(require_staff)])
 def get_staff_user(
     user_id: UUID,
     service: StaffOrdersService = Depends(get_staff_service)

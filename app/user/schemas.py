@@ -73,6 +73,8 @@ class LikeUserResponse(BaseModel):
     count: int
     description: str | None
     category_title: str | None
+    is_favorite: bool = True
+    in_cart: bool = False
 
 class OkResponse(BaseModel):
     ok: bool
