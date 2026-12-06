@@ -28,8 +28,8 @@ def update_profile(
     return service.update_user(form, user.id)
 
 @router.post("/like/{product_id}", response_model=ValueResponse)
-def create_like(product_id: UUID, user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service)):
-    return service.toogle_favorite(user, product_id)
+def create_like(product_id: UUID, form: SetFavoriteRequest, user: User = Depends(utils.get_current_user), service: UserService = Depends(get_user_service)):
+    return service.set_favorite(user, product_id, form.is_favorite)
 
 
 @router.get("/like", response_model=pagination.Page[LikeUserResponse])

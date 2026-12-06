@@ -81,7 +81,8 @@ class OkResponse(BaseModel):
 class ValueResponse(BaseModel):
     value: bool
 
-
+class SetFavoriteRequest(BaseModel):
+    is_favorite: bool
 
 class Bucket(BaseModel):
     product_ids: list[UUID]

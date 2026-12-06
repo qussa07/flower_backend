@@ -1,7 +1,7 @@
 from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, selectinload, undefer
-from sqlalchemy import or_, func, select
+from sqlalchemy import delete, or_, func, select
 from database import getdb
 from app.user.schemas import UserSort, UserRole, UserUpdate, LikeUser, Bucket
 from app.product.models import Product
@@ -9,6 +9,7 @@ from app.user.models import User, Favorite
 import pagination
 from sqlalchemy.exc import IntegrityError
 import utils
+from sqlalchemy.dialects.postgresql import insert
 
 router = APIRouter(prefix="/staff", tags=["Staff"])
 
@@ -73,33 +74,28 @@ class UserService:
 
 
 
-    def toogle_favorite(self, user: User, product_id: UUID):
-        favorite = (
-            self.db.query(Favorite)
-            .filter(
+
+    def set_favorite(self, user: User, product_id: UUID, is_favorite: bool):
+        if is_favorite:
+            if self.db.get(Product, product_id) is None:
+                raise HTTPException(404, "Товар не найден")
+
+            stmt = (
+                insert(Favorite)
+                .values(user_id=user.id, product_id=product_id)
+                .on_conflict_do_nothing(
+                    index_elements=[Favorite.user_id, Favorite.product_id]
+                )
+            )
+        else:
+            stmt = delete(Favorite).where(
                 Favorite.user_id == user.id,
                 Favorite.product_id == product_id,
             )
-            .first()
-        )
 
-        product = self.db.get(Product, product_id)
-        if product is None: 
-            raise HTTPException(404, "Товар не найден")
-
-        if favorite:
-            self.db.delete(favorite)
-            self.db.commit()
-            return {"value": False}
-        else:
-            new_favorite = Favorite(user_id=user.id, product_id=product_id)
-            self.db.add(new_favorite)
-            try:
-                self.db.commit()
-            except IntegrityError:
-                self.db.rollback()
-                raise HTTPException(400, "Невозможно добавить товар в избранное")
-            return {"value": True}
+        self.db.execute(stmt)
+        self.db.commit()
+        return {"value": is_favorite}
 
 
     def get_favorites(self, user: User, page: int, per_page: int):

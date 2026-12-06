@@ -83,3 +83,11 @@ class StaffOrdersService:
         user.role = form.role if form.role is not None else user.role
         self.db.commit()
         return {"ok": True}
+
+
+
+    def get_user(self, user_id: UUID):
+        user = self.db.get(User, user_id)
+        if not user:
+            raise HTTPException(404, "Пользователь не найден")
+        return user
