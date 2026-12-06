@@ -69,7 +69,6 @@ class UserService:
             user.name = form.name
 
         self.db.commit()
-        self.db.refresh(user)
         return {"ok": True}
 
 

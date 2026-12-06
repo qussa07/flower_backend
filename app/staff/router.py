@@ -7,12 +7,12 @@ from app.staff.websocket import manager
 from database import getdb
 from app.product.schemas import ProductSort, ProductResponse
 from app.user.service import UserService, get_user_service
-from app.staff.schemas import StaffOrderResponse, StatsResponse
+from app.staff.schemas import StaffOrderResponse, StatsResponse, OkResponse, UserUpdateForm
 from app.staff.service import StaffOrdersService
 from app.user.models import User
 from app.user.schemas import UserResponse, UserSort, UserRole
 import pagination
-from utils import require_staff, require_staff_ws
+from utils import require_staff, require_staff_ws, require_admin
 from decimal import Decimal
 
 router = APIRouter(prefix="/staff", tags=["Staff"])
@@ -76,6 +76,11 @@ def get_products(page: int = Query(1, ge=1),
     service: StaffOrdersService = Depends(get_staff_service)):
     return service.get_products(page=page, perPage=perPage, search=search, min_price=min_price, max_price=max_price, category_ids=category_ids, sort=sort, is_ready=is_ready
                                 , is_not_show=is_not_show)
+
+
+@router.post("/users/{user_id}", response_model=OkResponse)
+def update_user(user_id: UUID, form: UserUpdateForm, requester: User = Depends(require_admin), service: StaffOrdersService = Depends(get_staff_service)):
+    return service.update_user(form, requester, user_id)
 
 @router.websocket("/ws")
 async def staff_websocket(

@@ -7,11 +7,14 @@ from sqlalchemy import select, func
 from app.categories.models import Categories
 from app.orders.models import Orders, OrderItems
 from app.orders.schemas import PaymentStatus
+from app.staff.schemas import UserUpdateForm
 from app.user.models import User
 from app.product.models import Product
 from app.product.service import ProductService
 from app.staff.models import CompletionStatusEnum
 from pagination import paginate
+
+from app.user.schemas import UserRole
 
 
 class StaffOrdersService:
@@ -67,3 +70,16 @@ class StaffOrdersService:
                                                     search=search, min_price=min_price, max_price=max_price, category_ids=category_ids, sort=sort, is_ready=is_ready, is_not_show=is_not_show)
     def get_product(self, product_id: UUID):
         return ProductService(self.db).get_product(product_id)
+
+    def update_user(self, form: UserUpdateForm, requester: User, user_id: UUID):
+        user = self.db.query(User).filter(User.id == user_id).first()
+        if not user:
+            raise HTTPException(404, "Пользователь не найден")
+        if requester.role != UserRole.ADMIN:
+            raise HTTPException(403, "Недостаточно прав для изменения роли пользователя")
+        user.name = form.name if form.name is not None else user.name
+        if form.role == UserRole.ADMIN:
+            raise HTTPException(403, "Недостаточно прав для назначения роли администратора")
+        user.role = form.role if form.role is not None else user.role
+        self.db.commit()
+        return {"ok": True}

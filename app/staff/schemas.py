@@ -1,6 +1,10 @@
+from enum import Enum
+
 from app.orders.schemas import OrderResponse, OrderItemResponse
 from app.staff.models import CompletionStatusEnum
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from app.user.schemas import UserRole
 
 
 class StaffOrderItemResponse(OrderItemResponse):
@@ -20,3 +24,9 @@ class StatsResponse(BaseModel):
 
 class OkResponse(BaseModel):
     ok: bool
+
+
+
+class UserUpdateForm(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=30)
+    role: UserRole | None = None
