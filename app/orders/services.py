@@ -22,7 +22,7 @@ Configuration.configure(
     os.getenv("YOOKASSA_SECRET_KEY"),
 )
 
-client_url = os.getenv("CLIENT_URL")
+client_url = os.getenv("PAYMENT_RETURN_URL")
 
 MAX_TOKENS = 8
 
@@ -86,12 +86,12 @@ class OrdersService():
                # Выполняем INSERT и получаем созданный PostgreSQL UUID.
                self.db.flush()
 
-               """self.db.add(
+               self.db.add(
                     OrderExpirationOutbox(
                          order_id=order.id,
                          run_at=order.expireAt,
                     )
-               )"""
+               )
 
                # Заказ, резерв и задание фиксируются вместе.
                self.db.commit()
@@ -103,7 +103,7 @@ class OrdersService():
           self.db.refresh(order)
           return {"id": order.id}
 
-     """def finish_reservation(self, order: Orders, *, sold: bool):
+     def finish_reservation(self, order: Orders, *, sold: bool):
           #Освободить резерв или завершить продажу, без commit().
           if not order.stock_reserved:
                return
@@ -139,7 +139,7 @@ class OrdersService():
                if sold:
                     product.count -= quantity
 
-          order.stock_reserved = False"""
+          order.stock_reserved = False
 
      
      def get_order(self, user: User, order_id: UUID):
@@ -159,7 +159,7 @@ class OrdersService():
           return order
 
 
-     def reserve_order_items(self, order: Orders, items):
+     """def reserve_order_items(self, order: Orders, items):
            # Зарезервировать товары для нового заказа без commit().
           product_ids = [item.product_id for item in items]
 
@@ -218,9 +218,9 @@ class OrdersService():
                total_amount += product.price * item.quantity
 
           order.total_amount = total_amount
-          # order.stock_reserved = True
+          # order.stock_reserved = True"""
 
-     """"def reserve_order_items(self, order: Orders, items):
+     def reserve_order_items(self, order: Orders, items):
            # Зарезервировать товары для нового заказа без commit().
           product_ids = [item.product_id for item in items]
 
@@ -471,9 +471,11 @@ class OrdersService():
                     .first())
           if order is None:
                raise HTTPException(404, "Заказ не найден")
+          if not order.stock_reserved:
+               raise HTTPException(409, "У заказа нет действующего резерва")
           if order.payment_status != PaymentStatus.PENDING:
                raise HTTPException(409, "Заказ не ожидает оплаты")
-          if order.expireAt < datetime.now(timezone.utc):
+          if order.expireAt is None or order.expireAt < datetime.now(timezone.utc):
                raise HTTPException(409, "Время оплаты истекло")
 
-          return self._start_payment(order)"""
+          return self._start_payment(order)

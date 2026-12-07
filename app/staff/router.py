@@ -1,5 +1,6 @@
+from typing import Annotated
 from uuid import UUID
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query, WebSocketException, status
 from sqlalchemy.orm import Session
 from fastapi import WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
@@ -87,6 +88,7 @@ async def staff_websocket(
     websocket: WebSocket,
     user_id: UUID = Depends(require_staff_ws),
 ):
+    
     await manager.connect(websocket)
 
     try:

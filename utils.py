@@ -1,6 +1,8 @@
+from typing import Annotated
+
 import bcrypt
 import jwt
-from fastapi import HTTPException, Depends
+from fastapi import HTTPException, Depends, Header
 from fastapi.security import OAuth2PasswordBearer
 from datetime import datetime, timedelta, timezone
 from fastapi import Query, WebSocketException
@@ -170,13 +172,16 @@ def check_adress(address: str) -> str:
 
 
 def require_staff_ws(
-    token: str | None = Query(default=None),
+    token: Annotated[str | None, Header(alias="Authorization")] = None,
 ) -> UUID:
     if not token:
         raise WebSocketException(
             code=1008,
             reason="Токен не передан",
         )
+    scheme, _, token = token.partition(" ")
+    if scheme.lower() != "bearer" or not token.strip():
+        raise WebSocketException(code=1008, reason="Невалидный токен")
 
     try:
         with database.SessionLocal() as db:

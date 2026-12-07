@@ -2,7 +2,7 @@ from unittest import result
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, Query, File
 from sqlalchemy.orm import Session
-from app.bucket.schemas import BucketResponse, OkResponse, SetBucketItemRequest, ValueIntResponse, ValueResponse
+from app.bucket.schemas import BucketResponse, SetBucketItemRequest, ValueIntResponse, ValueResponse
 from database import getdb, get_redis
 from app.user.models import User
 from typing import Annotated, Literal
