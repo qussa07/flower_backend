@@ -15,8 +15,8 @@ class BucketResponse(BaseModel):
     total_price: Decimal
 
 
-class OkResponse(BaseModel):
-    ok: bool
+class ValueIntResponse(BaseModel):
+    value: int
 
 
 class ValueResponse(BaseModel):

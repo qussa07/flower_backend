@@ -72,7 +72,7 @@ class BucketService():
 
         bucket_item.quantity += 1
         self.db.commit()
-        return {"ok": True}
+        return {"value": bucket_item.quantity}
 
     def decrement_bucket_item(self, user: User, product_id: UUID):
         bucket_item = (
@@ -94,4 +94,5 @@ class BucketService():
         else:
             self.db.delete(bucket_item)
             self.db.commit()
-        return {"ok": True}
+            return {"value": 0}
+        return {"value": bucket_item.quantity}
