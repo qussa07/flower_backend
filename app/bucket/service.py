@@ -93,3 +93,25 @@ class BucketService():
             self.db.commit()
             return {"value": 0}
         return {"value": bucket_item.quantity}
+
+
+    def delete_all_bucket_items(self, user: User):
+        self.db.query(Bucket_items).filter(Bucket_items.user_id == user.id).delete()
+        self.db.commit()
+
+
+
+    def delete_bucket_item(self, user: User, product_id: UUID):
+        bucket_item = (
+            self.db.query(Bucket_items)
+            .filter(
+                Bucket_items.user_id == user.id,
+                Bucket_items.product_id == product_id,
+            )
+            .first()
+        )
+        if bucket_item is None:
+            raise HTTPException(404, "Товар не найден")
+
+        self.db.delete(bucket_item)
+        self.db.commit()

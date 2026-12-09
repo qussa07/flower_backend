@@ -17,6 +17,7 @@ from .schemas import PaymentNotification, PaymentStatus, DeliveryMethod, OrdersM
 import utils
 from datetime import datetime, timezone, timedelta
 from uuid import uuid4, uuid5, NAMESPACE_URL
+from app.bucket.service import BucketService
 
 from app.bucket.models import Bucket_items
 
@@ -122,6 +123,7 @@ class OrdersService():
                raise
 
           self.db.refresh(order)
+          BucketService(self.db).delete_all_bucket_items(user)
           return {"id": order.id}
 
      def finish_reservation(self, order: Orders, *, sold: bool):
