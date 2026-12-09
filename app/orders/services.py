@@ -17,7 +17,6 @@ from .schemas import PaymentNotification, PaymentStatus, DeliveryMethod, OrdersM
 import utils
 from datetime import datetime, timezone, timedelta
 from uuid import uuid4, uuid5, NAMESPACE_URL
-from app.bucket.service import BucketService
 
 from app.bucket.models import Bucket_items
 
@@ -90,7 +89,9 @@ class OrdersService():
                bucket_items = (
                     self.db.query(Bucket_items)
                     .filter(Bucket_items.user_id == user.id)
+                    .order_by(Bucket_items.id)
                     .limit(101)
+                    .with_for_update(of=Bucket_items)
                     .all())
 
                if not bucket_items:
@@ -107,6 +108,7 @@ class OrdersService():
 
                # Выполняем INSERT и получаем созданный PostgreSQL UUID.
                self.db.flush()
+               order_id = order.id
 
                self.db.add(
                     OrderExpirationOutbox(
@@ -116,14 +118,15 @@ class OrdersService():
                )
 
                # Заказ, резерв и задание фиксируются вместе.
+               for bucket_item in bucket_items:
+                    self.db.delete(bucket_item)
+
                self.db.commit()
 
           except Exception:
                self.db.rollback()
                raise
 
-          self.db.refresh(order)
-          BucketService(self.db).delete_all_bucket_items(user)
           return {"id": order.id}
 
      def finish_reservation(self, order: Orders, *, sold: bool):

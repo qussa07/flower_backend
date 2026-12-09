@@ -17,6 +17,10 @@ class Bucket_items(Base):
     user = relationship("User")
     product = relationship("Product")
 
+    @property
+    def image_path(self) -> str | None:
+        paths = self.product.image_paths if self.product else None
+        return paths[0] if paths else None
 
     __table_args__ = (UniqueConstraint("user_id", "product_id", name="uq_bucket_items_user_product"),
                       CheckConstraint("quantity > 0", name="ck_bucket_items_quantity_positive") )
