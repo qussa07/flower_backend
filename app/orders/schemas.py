@@ -94,6 +94,7 @@ class OrderResponseAll(BaseModel):
 
     id: UUID
     number: int
+    delivery_method: DeliveryMethod
     created_at: datetime
     payment_status: PaymentStatus
     total_amount: Decimal
