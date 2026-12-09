@@ -86,8 +86,14 @@ class OrderResponseAll(BaseModel):
     number: int
     delivery_method: DeliveryMethod
     created_at: datetime
+    image_path: str | None = None
     payment_status: PaymentStatus
     total_amount: Decimal
+
+class OrderPaymentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    pay_url: str
 
 
 class OrderResponse(BaseModel):
@@ -104,6 +110,7 @@ class OrderResponse(BaseModel):
     customer_phone: str
     customer_email: str | None
     recipient_name: str
+    image_path: str | None = None
     recipient_phone: str
     delivery_method: DeliveryMethod
     delivery_date: date

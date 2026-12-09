@@ -71,6 +71,13 @@ class Orders(Base):
     customer = relationship("User")
     items = relationship("OrderItems", back_populates="order", cascade="all, delete-orphan")
 
+    @property
+    def image_path(self) -> str | None:
+        for item in sorted(self.items, key=lambda item: item.product_id):
+            if path := item.image_path:
+                return path
+        return None
+
     __table_args__ = (
         CheckConstraint("total_amount >= 0", name="ck_orders_total_nonnegative"),
         CheckConstraint("delivery_time_start < delivery_time_end", name="ck_orders_delivery_time"),

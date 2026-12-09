@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session, selectinload
 from decimal import Decimal
 
+from app.user.schemas import UserRole
 import pagination
 from ..user.models import User
 from fastapi import HTTPException, Request
@@ -36,7 +37,10 @@ class OrdersService():
      def get_orders(self, user: User, page: int = 1, perPage: int = 1000):
           query =  (
                self.db.query(Orders)
-               .options(selectinload(Orders.items))
+               .options(
+                    selectinload(Orders.items)
+                    .joinedload(OrderItems.product)
+                    .load_only(Product.image_paths))
                .filter(Orders.customer_id == user.id)
                .order_by(Orders.created_at.desc(), Orders.id.desc())
           )
@@ -159,17 +163,21 @@ class OrdersService():
           order.stock_reserved = False
 
      
+     
      def get_order(self, user: User, order_id: UUID):
-          order = (
+          query = (
                self.db.query(Orders)
-               .options(selectinload(Orders.items))
-               .filter(
-                    Orders.id == order_id,
-                    Orders.customer_id == user.id,
-               )
-               .first()
+               .options(
+               selectinload(Orders.items)
+               .joinedload(OrderItems.product)
+               .load_only(Product.image_paths))
+               .filter(Orders.id == order_id)
           )
 
+          if user.role not in (UserRole.ADMIN, UserRole.MANAGER):
+               query = query.filter(Orders.customer_id == user.id)
+
+          order = query.first()
           if order is None:
                raise HTTPException(404, "Заказ не найден")
 
@@ -479,7 +487,7 @@ class OrdersService():
           order.payment_id = payment.id
           order.payment_url = payment.confirmation.confirmation_url
           self.db.commit()
-          return {"id": order.id, "pay_url": order.payment_url}
+          return {"pay_url": order.payment_url}
 
 
      def pay(self, order_id, user):

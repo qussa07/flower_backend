@@ -28,10 +28,7 @@ class BucketService():
                         Bucket_items.id.asc())
             .all()
         )
-        if bucket_items is None:
-            return paginate({"data": [],
-                    "total_price": 0.0})
-        return {"data": bucket_items, "total_price": sum(item.product.price * item.quantity for item in bucket_items)}
+        return {"data": bucket_items}
 
     def set_bucket_item(self, user: User, product_id: UUID, in_cart: bool):
         if in_cart:

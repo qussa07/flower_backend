@@ -7,7 +7,7 @@ from .services import OrdersService
 from uuid import UUID
 from fastapi.concurrency import run_in_threadpool
 from yookassa import Configuration, Payment
-from .schemas import OrderResponseAll, OrdersModels, PaymentNotification, OrderResponse
+from .schemas import OrderPaymentResponse, OrderResponseAll, OrdersModels, PaymentNotification, OrderResponse
 import os
 from uuid import uuid4
 import utils
@@ -37,7 +37,7 @@ def get_orders(
 def get_order(order_id: UUID, user: User = Depends(utils.get_current_user), service: OrdersService = Depends(get_user_service)):
     return service.get_order(user, order_id)
 
-@router.post("/{order_id}/pay")
+@router.post("/{order_id}/pay", response_model=OrderPaymentResponse)
 def pay_order(order_id: UUID, user: User = Depends(utils.get_current_user),
               service: OrdersService = Depends(get_user_service)):
     return service.pay(order_id, user)
