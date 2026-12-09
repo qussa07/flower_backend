@@ -21,6 +21,9 @@ from database import create_tables
 from lib.file_system import lifespan
 from fastapi.middleware.cors import CORSMiddleware
 from app.upload.router import router as uploads_router
+import socketio
+
+from app.staff.socketio_server import sio
 
 
 
@@ -62,3 +65,5 @@ app.include_router(categories_router)
 app.include_router(bucket_router)
 app.include_router(staff_router)
 app.include_router(uploads_router)
+
+app = socketio.ASGIApp(sio, other_asgi_app=app)

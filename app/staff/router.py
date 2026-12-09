@@ -14,6 +14,7 @@ from app.user.models import User
 from app.user.schemas import UserResponse, UserSort, UserRole
 import pagination
 from utils import require_staff, require_staff_ws, require_admin
+from app.staff.socketio_server import STAFF_ROOM, sio
 from decimal import Decimal
 
 router = APIRouter(prefix="/staff", tags=["Staff"])
@@ -53,9 +54,7 @@ async def complete_order(
         order_id
     )
 
-    await manager.broadcast({
-        "type": "order.completed"
-    })
+    await sio.emit("orders.updated", {}, room=STAFF_ROOM)
 
     return order
 
