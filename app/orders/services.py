@@ -17,6 +17,8 @@ import utils
 from datetime import datetime, timezone, timedelta
 from uuid import uuid4, uuid5, NAMESPACE_URL
 
+from app.bucket.models import Bucket_items
+
 Configuration.configure(
     os.getenv("YOOKASSA_SHOP_ID"),
     os.getenv("YOOKASSA_SECRET_KEY"),
@@ -80,7 +82,22 @@ class OrdersService():
                          comment=form.comment
                     )
           try:
-               self.reserve_order_items(order, form.items)
+               bucket_items = (
+                    self.db.query(Bucket_items)
+                    .filter(Bucket_items.user_id == user.id)
+                    .limit(101)
+                    .all())
+
+               if not bucket_items:
+                    raise HTTPException(422, "Корзина пуста")
+
+               if len(bucket_items) > 100:
+                    raise HTTPException(422, "В заказе может быть не больше 100 позиций")
+
+               if any(item.quantity > 999 for item in bucket_items):
+                    raise HTTPException(422, "В заказе может быть не больше 999 единиц одного товара")
+
+               self.reserve_order_items(order, bucket_items)
                self.db.add(order)
 
                # Выполняем INSERT и получаем созданный PostgreSQL UUID.

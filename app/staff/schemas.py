@@ -1,6 +1,6 @@
 from enum import Enum
 
-from app.orders.schemas import OrderResponse, OrderItemResponse
+from app.orders.schemas import OrderResponseAll, OrderItemResponse
 from app.staff.models import CompletionStatusEnum
 from pydantic import BaseModel, Field
 
@@ -10,9 +10,8 @@ from app.user.schemas import UserRole
 class StaffOrderItemResponse(OrderItemResponse):
     image_path: str | None
 
-class StaffOrderResponse(OrderResponse):
+class StaffOrderResponse(OrderResponseAll):
     completion_status: CompletionStatusEnum
-    items: list[StaffOrderItemResponse]
 
 
 class StatsResponse(BaseModel):

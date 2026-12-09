@@ -22,17 +22,9 @@ class PaymentStatus(str, Enum):
     REFUNDED = "refunded"
 
 
-class OrderItemCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    product_id: UUID
-    quantity: int = Field(gt=0, le=999)
-
-
 class OrdersModels(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
-    items: list[OrderItemCreate] = Field(min_length=1, max_length=100)
     is_recipient: bool
     is_customer: bool
     customer_name: str | None = Field(default=None, min_length=1, max_length=30)
@@ -63,8 +55,6 @@ class OrdersModels(BaseModel):
             raise PydanticCustomError("request_value_invalid", "Время начала доставки должно быть раньше окончания")
         if self.delivery_method == DeliveryMethod.DELIVERY and not self.shipping_address:
             raise PydanticCustomError("request_value_invalid", "Укажите адрес доставки")    
-        if len({item.product_id for item in self.items}) != len(self.items):
-            raise PydanticCustomError("request_value_invalid", "Объедините одинаковые товары в одну позицию заказа")
         if not self.is_customer and self.customer_name is None:
             raise PydanticCustomError("request_value_invalid", "Укажите имя покупателя")
         if not self.is_recipient:
