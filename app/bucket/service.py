@@ -1,11 +1,9 @@
-from sqlalchemy.orm import Session, joinedload, selectinload, undefer
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, joinedload, selectinload
 from app.bucket.models import Bucket_items
-from app.orders.models import OrderItems
 from app.product.models import Product
 from pagination import paginate
-from ..user.models import Favorite, User
-from fastapi import HTTPException, UploadFile
+from ..user.models import User
+from fastapi import HTTPException
 from uuid import UUID
 from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert
@@ -30,10 +28,9 @@ class BucketService():
         if not bucket_items:
             return {"data": [],
                     "total_price": 0.0}
-        data = [BucketItem.from_item(i) for i in bucket_items]
         total_price = sum((i.product.price * i.quantity for i in bucket_items))
 
-        return BucketResponse(data=data, total_price=total_price)
+        return {"data": bucket_items, "total_price": total_price}
 
     def set_bucket_item(self, user: User, product_id: UUID, in_cart: bool):
         if in_cart:
