@@ -13,14 +13,14 @@ class BucketProductResponse(BaseModel):
     count: int
 
 
-class BucketItem(BaseModel):
-    product: BucketProductResponse
+class BucketItem(BucketProductResponse):
     image_path: str | None
     quantity: int = Field(gt=0)
 
 
 class BucketResponse(BaseModel):
     data: list[BucketItem]
+    total_price: Decimal
 
 
 class ValueIntResponse(BaseModel):
