@@ -9,6 +9,7 @@ from fastapi import HTTPException, UploadFile
 from uuid import UUID
 from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert
+from app.bucket.schemas import BucketItem, BucketResponse
 
 
 class BucketService():
@@ -20,18 +21,19 @@ class BucketService():
             self.db.query(Bucket_items)
             .filter(Bucket_items.user_id == user.id)
             .options(
-                selectinload(Bucket_items.product).undefer(Product.title),
-                selectinload(Bucket_items.product).undefer(Product.image_paths),
-                selectinload(Bucket_items.product).undefer(Product.price),
-                selectinload(Bucket_items.product).undefer(Product.count),
+                selectinload(Bucket_items.product).load_only(Product.title, Product.id, 
+                                                             Product.price, Product.count, Product.image_paths)
             ).order_by(Bucket_items.created_at.desc().nullslast(),
                         Bucket_items.id.asc())
             .all()
         )
-        if bucket_items is None:
+        if not bucket_items:
             return {"data": [],
                     "total_price": 0.0}
-        return {"data": bucket_items, "total_price": sum(item.product.price * item.quantity for item in bucket_items)}
+        data = [BucketItem.from_item(i) for i in bucket_items]
+        total_price = sum((i.product.price * i.quantity for i in bucket_items))
+
+        return BucketResponse(data=data, total_price=total_price)
 
     def set_bucket_item(self, user: User, product_id: UUID, in_cart: bool):
         if in_cart:
