@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from decimal import Decimal
 from uuid import UUID
 
@@ -7,15 +7,17 @@ from uuid import UUID
 
 
 class BucketProductResponse(BaseModel):
-    id: UUID
-    title: str
-    price: Decimal
+    model_config = ConfigDict(from_attributes=True)
+    product_id: UUID = Field(validation_alias="id")
+    product_title: str = Field(validation_alias="title")
+    product_price: Decimal = Field(validation_alias="price")
     image_paths: list[str]
     count: int
 
 
 class BucketItem(BaseModel):
-    product: BucketProductResponse
+    model_config = ConfigDict(from_attributes=True)
+    items: BucketProductResponse = Field(validation_alias="product")
     quantity: int = Field(gt=0)
 
 
