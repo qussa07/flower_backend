@@ -447,7 +447,7 @@ class OrdersService():
                order.payment_action = None
 
           self.db.commit()
-          return {"status": payment.status}
+          return {"status": payment.status, "order_id": str(order.id)}
 
      
      def webhook(self, notification: PaymentNotification, request: Request):

@@ -49,6 +49,6 @@ async def webhook(request: Request, notification: PaymentNotification,service: O
                                      notification, 
                                      request)
     if result.get("status") == "succeeded":
-        await sio.emit("orders.updated", {}, room=STAFF_ROOM)
+        await sio.emit("orders.updated", {"order_id": result["order_id"]}, room=STAFF_ROOM)
 
     return {"status": "ok"}
