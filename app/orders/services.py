@@ -174,8 +174,7 @@ class OrdersService():
                self.db.query(Orders)
                .options(
                selectinload(Orders.items)
-               .joinedload(OrderItems.product)
-               .load_only(Product.image_paths))
+               .joinedload(OrderItems.product))
                .filter(Orders.id == order_id)
           )
 

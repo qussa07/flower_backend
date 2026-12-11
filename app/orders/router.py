@@ -12,11 +12,10 @@ import os
 from uuid import uuid4
 import utils
 from app.staff.socketio_server import STAFF_ROOM, sio
-from app.staff.websocket import manager
 
-"""Configuration.configure(
+Configuration.configure(
     os.getenv("YOOKASSA_SHOP_ID"),
-    os.getenv("YOOKASSA_SECRET_KEY"))"""
+    os.getenv("YOOKASSA_SECRET_KEY"))
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
@@ -50,7 +49,6 @@ async def webhook(request: Request, notification: PaymentNotification,service: O
                                      notification, 
                                      request)
     if result.get("status") == "succeeded":
-        await manager.broadcast({"type": "orders.updated"})
         await sio.emit("orders.updated", {}, room=STAFF_ROOM)
 
     return {"status": "ok"}

@@ -3,7 +3,7 @@ from decimal import Decimal
 from enum import Enum
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator, EmailStr
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator, EmailStr, AliasPath
 from pydantic_core import PydanticCustomError
 
 from zoneinfo import ZoneInfo
@@ -70,6 +70,7 @@ class OrderItemResponse(BaseModel):
 
     product_id: UUID
     product_title: str
+    image_paths: list[str] = Field(default_factory=list,validation_alias=AliasPath("product", "image_paths"),)
     quantity: int
     unit_price: Decimal
 

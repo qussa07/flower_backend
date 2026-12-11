@@ -82,21 +82,6 @@ def get_products(page: int = Query(1, ge=1),
 def update_user(user_id: UUID, form: UserUpdateForm, requester: User = Depends(require_admin), service: StaffOrdersService = Depends(get_staff_service)):
     return service.update_user(form, requester, user_id)
 
-@router.websocket("/ws")
-async def staff_websocket(
-    websocket: WebSocket,
-    user_id: UUID = Depends(require_staff_ws),
-):
-    
-    await manager.connect(websocket)
-
-    try:
-        while True:
-            await websocket.receive_text()
-    except WebSocketDisconnect:
-        pass
-    finally:
-        manager.disconnect(websocket)
 
 
 @router.get("/users/{user_id}", response_model=UserResponse, dependencies=[Depends(require_staff)])

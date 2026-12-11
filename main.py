@@ -27,11 +27,11 @@ from app.staff.socketio_server import sio
 
 
 
-client_port = getenv("CLIENT_PRT", "3000")
+client_host = getenv("CLIENT_HOST", "3000")
 app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:{client_port}".format(client_port=client_port)],
+    allow_origins=[client_host],
     allow_credentials=True,
     allow_methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],

@@ -11,7 +11,7 @@ STAFF_ROOM = "staff"
 
 sio = socketio.AsyncServer(
     async_mode="asgi",
-    cors_allowed_origins=[f"http://localhost:{getenv('CLIENT_PRT', '3000')}"],
+    cors_allowed_origins=[getenv('CLIENT_HOST')],
 )
 
 
