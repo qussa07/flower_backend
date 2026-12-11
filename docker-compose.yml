@@ -1,5 +1,39 @@
 
 services:
+  backend:
+    build: .
+    image: flowers-backend:local
+    restart: unless-stopped
+    env_file: .env
+    environment: &backend_environment
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - flower_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/openapi.json', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    image: flowers-backend:local
+    pull_policy: never
+    restart: unless-stopped
+    command: ["python", "-m", "app.orders.worker"]
+    env_file: .env
+    environment: *backend_environment
+    depends_on:
+      backend:
+        condition: service_healthy
   postgres:
     image: postgres:16-alpine
     container_name: flowers_bd
@@ -10,6 +44,11 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
     ports:
       - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes:
       - pgdata:/var/lib/postgresql/data
   redis:
@@ -19,5 +58,11 @@ services:
     ports:
      - "6379:6379"
     command: redis-server --notify-keyspace-events Ex
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 volumes:
   pgdata:
+  flower_uploads:

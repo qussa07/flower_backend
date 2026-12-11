@@ -12,6 +12,7 @@ STAFF_ROOM = "staff"
 sio = socketio.AsyncServer(
     async_mode="asgi",
     cors_allowed_origins=[getenv('CLIENT_HOST')],
+    client_manager=socketio.AsyncRedisManager(getenv("REDIS_URL", "redis://localhost:6379"),),
 )
 
 

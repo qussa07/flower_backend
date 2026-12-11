@@ -9,15 +9,23 @@ from bullmq import Queue, Worker
 from contextlib import suppress
 
 from app.orders.outbox import publish_outbox
+from app.orders.payment_check import check_order_payment
 
 from database import engine as sync_engine
 from db_async_ import AsyncSessionLocal, async_engine
 from app.orders.task import expire_order
 from app.user.models import User
 
+import socketio
+from app.staff.socketio_server import STAFF_ROOM
 
 logger = logging.getLogger(__name__)
 
+
+
+socket_events = socketio.AsyncRedisManager(
+    os.getenv("REDIS_URL", "redis://localhost:6379"),
+    write_only=True,)
 
 async def process(job, job_token):
     if job.name != "expire-order":
@@ -27,6 +35,15 @@ async def process(job, job_token):
 
     async with AsyncSessionLocal.begin() as db:
         outcome = await expire_order(db, order_id)
+
+    if outcome == "capture_in_progress":
+        outcome = await check_order_payment(order_id)
+
+        if outcome == "succeeded":
+            await socket_events.emit(
+                "orders.updated",
+                {"order_id": str(order_id)},
+                room=STAFF_ROOM,)
 
     if outcome == "not_expired":
         raise RuntimeError(

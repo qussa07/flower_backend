@@ -27,11 +27,6 @@ class CategoriesService:
     def __init__(self, db: Session):
         self.db = db
 
-    def upload_file(self, photos: list[UploadFile], redis):
-        if len(photos) != 1:
-            raise HTTPException(400, "Загрузите ровно одно изображение")
-        return {"upload_id": ProductService(self.db).upload_file(photos, redis)["upload_ids"][0]}
-
     def create_category(self, form: CategoryCreate):
         image_path = None
         if form.image_path:

@@ -72,7 +72,7 @@ class CompoundProduct(Base):
     __tablename__ = "compounds"
 
     id =  Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
-    title = Column(String(16), nullable=False, index=True)
+    title = Column(String(150), nullable=False, index=True)
     quantity = Column(Integer, nullable=False, index=True)
     product_id = Column(UUID(as_uuid=True), ForeignKey("products.id"), nullable=False, index=True)
     created_at = Column(DateTime, default=datetime.utcnow) 
